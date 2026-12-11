@@ -181,9 +181,9 @@ afterEach(() => {
  * meaning "no unintended move" rather than "no move at all".
  */
 const POST_INTEGRATION_MASTER_TIER_IDENTITY =
-  "62f513726701b1c0034caf97382d7104810c9e7e2ed86186a81ef13ce822ba5e";
+  "561e7bffc30b3e257a46cc7a7a6544e0106b51f730ca7ba9354023abae902a3e";
 const POST_INTEGRATION_TOP3_IDENTITY =
-  "dc92715b8fb4fca0b4530327f8624063e10b525006e210dfda7dc7a7cb275b3f";
+  "cfc32c2f865576f94e4ffe49ffd99f9871cc463eb26f1a21ae1e70b5f95ed358";
 
 describe("the ledger is the single source of truth", () => {
   it("parses with a contiguous sequence and folds every pool", () => {

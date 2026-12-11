@@ -34,6 +34,10 @@ export const WORKER_REQUIRED_PATHS = Object.freeze([
    */
   "src/app/ai/cheap-landlord.ts",
   "src/core/ai/fa-features.ts",
+  "src/core/ai/neural-v5-model.ts",
+  "src/core/ai/neural-v5-endgame.ts",
+  "src/app/ai/neural-v5-policy.ts",
+  "src/app/ai/neural-v5-weights.ts",
 ]);
 
 /** Paths the main delivery closures must never reach. */
