@@ -2,6 +2,7 @@ export const AI_TYPES = Object.freeze([
   "casual",
   "default",
   "master",
+  "grandmaster",
 ] as const);
 
 export type AiType = (typeof AI_TYPES)[number];

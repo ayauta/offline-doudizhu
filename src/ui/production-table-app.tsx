@@ -60,6 +60,7 @@ const AI_TYPE_LABELS: Readonly<Record<AiType, string>> = Object.freeze({
   casual: "休闲",
   default: "默认",
   master: "高手",
+  grandmaster: "宗师",
 });
 
 interface ProductionTableAppProps {

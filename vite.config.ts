@@ -16,6 +16,9 @@ export default defineConfig({
     },
     sourcemap: false,
   },
+  worker: {
+    format: "es",
+  },
   server: {
     // Bind and print the address explicitly. `localhost` resolves to both ::1
     // and 127.0.0.1, and this server only listens on IPv4, so a browser that

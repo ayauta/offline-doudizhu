@@ -254,7 +254,7 @@ test("chooses and restores computer level through a compact inline segmented con
   await page.goto("/");
 
   const control = page.getByRole("radiogroup", { name: "电脑水平" });
-  await expect(control.getByRole("radio")).toHaveCount(3);
+  await expect(control.getByRole("radio")).toHaveCount(4);
   await expect(control.getByRole("radio", { name: "默认" })).toBeChecked();
   await expect(page.getByRole("dialog", { name: "电脑水平" })).toHaveCount(0);
   const strong = control.getByRole("radio", { name: "高手" });
@@ -369,7 +369,35 @@ test("runs an enhanced opponent in the worker without exposing its level at the 
 
   await expect(page.locator(".bottom-cards--revealed")).toBeVisible({ timeout: 2_500 });
   await expectNoUnavailableNotice(page);
-  await expect(page.getByText(/休闲|默认|高手/)).toHaveCount(0);
+  await expect(page.getByText(/休闲|默认|高手|宗师/)).toHaveCount(0);
+  await expectNoViewportOverflow(page);
+});
+
+test("selects, persists, and plays a Grandmaster neural match through the real worker", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 400 });
+  await recordUnavailableNotices(page);
+  await useIdentityDeck(page);
+  await page.goto("/");
+
+  const control = page.getByRole("radiogroup", { name: "电脑水平" });
+  const grandmaster = control.getByRole("radio", { name: "宗师" });
+  await expect(grandmaster).toBeVisible();
+  await grandmaster.click();
+  await expect(grandmaster).toBeChecked();
+
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("offline-doudizhu.settings")!))).toEqual({
+    schemaVersion: 1,
+    data: { aiType: "grandmaster", counterfactualFarmer: true, cheapLandlord: true },
+  });
+
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "宗师" })).toBeChecked();
+  await page.getByRole("button", { name: "开始游戏" }).click();
+  await page.getByRole("button", { name: "不叫", exact: true }).click();
+
+  await expect(page.locator(".bottom-cards--revealed")).toBeVisible({ timeout: 3_500 });
+  await expectNoUnavailableNotice(page);
+  await expect(page.getByText(/休闲|默认|高手|宗师/)).toHaveCount(0);
   await expectNoViewportOverflow(page);
 });
 

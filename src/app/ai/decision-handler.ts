@@ -28,6 +28,7 @@ export const ENHANCED_AI_BUDGET_MS: Readonly<Record<EnhancedAiType, number>> =
   Object.freeze({
     casual: 16,
     master: 120,
+    grandmaster: 120,
   });
 
 /**
@@ -114,6 +115,14 @@ export type CheapLandlordRuntime = Readonly<{
   observe?: (context: Extract<AiDecisionContext, { readonly kind: "play" }>, decision: CheapLandlordDecision) => void;
 }>;
 
+export type NeuralV5Runtime = Readonly<{
+  modelSha256: string;
+  decide: (
+    context: Extract<AiDecisionContext, { readonly kind: "play" }>,
+    options: Readonly<{ seed: number; now: () => number; deadline: number }>,
+  ) => GameCommand;
+}>;
+
 export type AiDecisionRuntime = Readonly<{
   deadline: number;
   now: () => number;
@@ -121,6 +130,8 @@ export type AiDecisionRuntime = Readonly<{
   overlay?: PlayDecisionOverlay;
   /** Absent in production. Present only when the landlord policy is installed. */
   landlord?: CheapLandlordRuntime;
+  /** Supplied by the Worker for the neural grandmaster tier. */
+  neural?: NeuralV5Runtime;
 }>;
 
 function actionCommand(
@@ -212,6 +223,19 @@ export function decideEnhancedAi(
      * refusal is reported through `observe`, so it is counted rather than
      * inferred from a command that happens to look reasonable.
      */
+    if (request.aiType === "grandmaster" && runtime.neural !== undefined) {
+      try {
+        const command = runtime.neural.decide(context, {
+          seed: request.seed,
+          now: runtime.now,
+          deadline: runtime.deadline,
+        });
+        return Object.freeze({ ok: true, command });
+      } catch {
+        // A neural runtime failure falls through to the safe expert fallback.
+      }
+    }
+
     if (request.aiType === "master" && runtime.landlord !== undefined) {
       const landlord = runtime.landlord;
       const decision = landlord.decide(context);
